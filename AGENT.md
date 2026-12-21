@@ -1,0 +1,18 @@
+# AGENTS.md
+
+QR attendance app for company employees. Backend: Python FastAPI. Frontend: React.
+
+## Read when needed
+- docs/intent.md: what to build (read before any feature work)
+- docs/TECH_STACK.md: before adding code or dependencies
+- docs/BRAND.md: before any UI work
+- docs/STATUS.md: at the start of a session
+
+## Rules
+- Build only what intent.md describes. If it is silent or unclear, ask.
+- Keep it simple: smallest change that works, no speculative features.
+- Ask before adding a dependency.
+- The server enforces QR expiry and duplicate checks; never trust the client.
+- Never commit secrets. Keep them in .env and list the names in .env.example.
+- Add tests for backend logic and run them before reporting work as done.
+- Update docs/STATUS.md after each completed task.
