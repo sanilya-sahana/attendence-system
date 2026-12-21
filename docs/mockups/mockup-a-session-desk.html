@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Session desk | QR Attendance</title>
+<!-- Mockup only. The real app serves these fonts itself (spec 3.12); here they come from Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockups.css">
+<style>
+/* Board colours for this mockup: Midnight, so the light screens stand out */
+body { --board: #073B4C; --board-ink: #CDD8DB; --board-title: #FFFFFF; --frame: #DCE5E8; --frame-dot: #B7C7CC; --frame-ink: #456B78; --frame-url: #F0F4F5; --bezel: #021A22; }
+
+/* ---------- Dashboard ---------- */
+.a-head { display: grid; gap: 16px; margin-bottom: 8px; }
+@container (min-width: 768px) { .a-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; } }
+
+.a-live { display: grid; gap: 20px; }
+.a-live h3 { font: 600 22px/28px var(--sans); margin: 14px 0 4px; }
+.a-count { display: flex; align-items: baseline; gap: 10px; }
+.a-count-big { font: 500 56px/60px var(--mono); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.a-count-of { font: 500 22px/28px var(--mono); }
+.a-live .meter { height: 12px; border-radius: 6px; margin: 14px 0 16px; }
+.a-expiry { display: flex; align-items: center; gap: 10px; }
+.a-expiry svg.ic { color: var(--text-info); }
+.a-live-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.a-live-actions .btn { padding: 0 12px; }
+@container (min-width: 768px) {
+  .a-live { grid-template-columns: 1fr 340px; gap: 40px; padding: 32px; }
+  .a-live h3 { font-size: 28px; line-height: 34px; margin-top: 16px; }
+  .a-count-big { font-size: 72px; line-height: 72px; }
+  .a-count-of { font-size: 24px; line-height: 32px; }
+  .a-live-actions { display: flex; margin-top: 28px; }
+  .a-live-actions .btn { padding: 0 20px; }
+  .a-live-side { order: 2; }
+}
+
+.a-rows { padding: 6px; display: grid; gap: 2px; }
+.a-row { display: grid; grid-template-columns: 56px 1fr 20px; grid-template-areas: "chip main chev" "chip side chev"; column-gap: 14px; align-items: center; padding: 10px; border-radius: 12px; color: var(--ink) !important; text-decoration: none; }
+.a-chip { grid-area: chip; width: 56px; height: 56px; border-radius: 12px; background: var(--page); display: grid; place-content: center; text-align: center; align-self: center; }
+.a-chip span { font: 400 13px/16px var(--sans); color: var(--ink-muted); }
+.a-chip b { font: 500 15px/20px var(--mono); }
+.a-row-main { grid-area: main; align-self: end; }
+.a-row-main h4 { font: 600 17px/24px var(--sans); }
+.a-row-side { grid-area: side; align-self: start; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.a-chev { grid-area: chev; color: var(--ink-muted); }
+@container (min-width: 768px) {
+  .a-rows { padding: 8px; gap: 4px; }
+  .a-row { grid-template-columns: 72px 1fr auto 24px; grid-template-areas: "chip main side chev"; column-gap: 20px; padding: 12px 16px 12px 12px; }
+  .a-chip { width: 72px; height: 72px; }
+  .a-chip span { font-size: 14px; line-height: 20px; }
+  .a-chip b { font-size: 18px; line-height: 24px; }
+  .a-row-main { align-self: center; }
+  .a-row-side { align-self: center; margin-top: 0; justify-content: flex-end; }
+}
+.a-end { margin-top: 32px; }
+
+/* ---------- QR screen ---------- */
+.a-qr-screen { padding: 8px 16px 32px; }
+.a-qr-top { display: flex; justify-content: space-between; align-items: center; }
+.a-qr-body { display: grid; grid-template-areas: "title" "qr" "facts"; gap: 16px; margin-top: 8px; }
+.a-qr-title { grid-area: title; font: 600 32px/40px var(--sans); }
+.a-qr-body .qr { grid-area: qr; }
+.a-facts { grid-area: facts; background: var(--card); border-radius: 16px; padding: 20px; display: grid; gap: 16px; }
+.a-fact-label { color: var(--ink-muted); }
+.a-fact-value { font: 500 26px/32px var(--mono); font-variant-numeric: tabular-nums; }
+.a-qr-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.a-qr-foot .btn { padding: 0 12px; }
+@container (min-width: 768px) {
+  .a-qr-screen { min-height: 800px; padding: 24px 48px 40px; display: grid; grid-template-rows: auto 1fr auto; }
+  .a-qr-body { grid-template-columns: 540px 1fr; grid-template-rows: auto 1fr; grid-template-areas: "qr title" "qr facts"; column-gap: 64px; row-gap: 32px; align-content: center; align-items: start; margin: 0; }
+  .a-qr-title { font-size: 48px; line-height: 56px; align-self: end; }
+  .a-facts { background: none; padding: 0; gap: 28px; }
+  .a-fact-value { font-size: 40px; line-height: 48px; }
+  .a-qr-foot { display: flex; margin-top: 0; }
+  .a-qr-foot .btn { padding: 0 20px; }
+}
+
+/* ---------- Check-in ---------- */
+.a-checkin { padding-top: 16px; }
+@container (min-width: 768px) { .a-checkin { padding-top: 64px; min-height: 560px; } }
+
+/* ---------- Session page ---------- */
+.a-sess-head { display: grid; gap: 16px; margin: 4px 0 24px; }
+.a-sess-head h1 { margin-bottom: 6px; }
+@container (min-width: 768px) { .a-sess-head { grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: 32px; } }
+.a-att-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.a-att-count { font: 500 22px/28px var(--mono); }
+@container (min-width: 768px) { .a-att-count { font-size: 28px; line-height: 34px; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <div>
+      <h1>Mockup A: Session desk</h1>
+      <p>A calm list for organisers. The session taking attendance right now sits on top with its count and time left; everything else is a plain list, upcoming first, then past. Each screen is shown on desktop and on a phone, from the same markup.</p>
+    </div>
+    <div class="board-notes">
+      <div><b>Mode</b> Light. Desktop at 1280 px, mobile at 390 px; the layout changes at 768 px.</div>
+      <div><b>Follows</b> spec.md 4.1 to 4.4 and docs/BRAND.md</div>
+      <div><b>Status</b> Chosen design, 21 December 2026. spec.md section 4 describes it and wins where they differ.</div>
+      <div><b>Note</b> QR codes are placeholders and do not scan.</div>
+    </div>
+  </header>
+
+  <section class="part">
+    <h2>Dashboard</h2>
+    <p>Route /sessions for an admin, so the My sessions and All sessions switch shows. The one primary action, New session, ends the page. On a phone the menu folds into a Menu button and each row puts its details under the title.</p>
+    <div class="pair">
+      <div><div class="view-label">Desktop <span>1280 px</span></div>
+        <div class="window"><div class="window-bar"><i></i><i></i><i></i><b>attendance.example.com/sessions</b></div><div class="screen" data-tpl="a-dash"></div></div></div>
+      <div><div class="view-label">Mobile <span>390 px</span></div>
+        <div class="phone"><div class="screen" data-tpl="a-dash"></div></div></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Pipeline</h2>
+    <p>One check-in from start to finish. The organiser shows the code, an attendee scans it with the phone camera and signs in with Microsoft, and the entry reaches the organiser's list within 10 seconds.</p>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">1</span><div><h3>The organiser shows the QR code</h3><p>Route /sessions/:id/qr. On desktop the code and the facts sit side by side for projection; on a phone they stack, and the code stays at least 280 px wide.</p></div></div>
+      <div class="pair">
+        <div><div class="view-label">Desktop <span>1280 × 800 px</span></div>
+          <div class="window"><div class="window-bar"><i></i><i></i><i></i><b>attendance.example.com/sessions/14/qr</b></div><div class="screen" data-tpl="a-qr"></div></div></div>
+        <div><div class="view-label">Mobile <span>390 px</span></div>
+          <div class="phone"><div class="screen" data-tpl="a-qr"></div></div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">2</span><div><h3>The attendee is recorded</h3><p>Route /check-in, after the scan and Microsoft sign-in. Attendee screens are one column, capped at 560 px, so a laptop shows the same card centred.</p></div></div>
+      <div class="pair">
+        <div><div class="view-label">Desktop <span>1280 px</span></div>
+          <div class="window"><div class="window-bar"><i></i><i></i><i></i><b>attendance.example.com/check-in</b></div><div class="screen" data-tpl="a-checkin"></div></div></div>
+        <div><div class="view-label">Mobile <span>390 px</span></div>
+          <div class="phone"><div class="screen" data-tpl="a-checkin"></div></div></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">3</span><div><h3>The organiser sees the entry</h3><p>Route /sessions/:id. At 768 px and wider the list is a table; on a phone each person is a stacked entry with the same tags. Sam Lee, recorded at 09:12, is the newest entry.</p></div></div>
+      <div class="pair">
+        <div><div class="view-label">Desktop <span>1280 px</span></div>
+          <div class="window"><div class="window-bar"><i></i><i></i><i></i><b>attendance.example.com/sessions/14</b></div><div class="screen" data-tpl="a-session"></div></div></div>
+        <div><div class="view-label">Mobile <span>390 px</span></div>
+          <div class="phone"><div class="screen" data-tpl="a-session"></div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= Screen templates ======================= -->
+
+<template id="org-topbar">
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark"><svg class="ic"><use href="#i-qr"/></svg></span>QR Attendance</a>
+    <nav class="nav" aria-label="Main"><a href="#" aria-current="page">Sessions</a><a href="#">People</a><a href="#">My attendance</a><button type="button">Sign out</button></nav>
+    <button class="menu-btn" type="button"><svg class="ic"><use href="#i-menu"/></svg>Menu</button>
+  </header>
+</template>
+
+<template id="att-topbar">
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark"><svg class="ic"><use href="#i-qr"/></svg></span>QR Attendance</a>
+    <nav class="nav" aria-label="Main"><a href="#">My attendance</a><button type="button">Sign out</button></nav>
+    <button class="menu-btn" type="button"><svg class="ic"><use href="#i-menu"/></svg>Menu</button>
+  </header>
+</template>
+
+<template id="a-dash">
+  <div data-tpl="org-topbar"></div>
+  <main class="wrap">
+    <div class="a-head">
+      <h1 class="page-title">Sessions</h1>
+      <div class="segmented" role="group" aria-label="Show sessions">
+        <button type="button" aria-pressed="true"><svg class="ic"><use href="#i-check"/></svg>My sessions</button>
+        <button type="button" aria-pressed="false">All sessions</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Taking attendance now</h2>
+    <article class="card a-live">
+      <div>
+        <div class="tags">
+          <span class="tag tag-green"><svg class="ic"><use href="#i-qr"/></svg>QR code live</span>
+          <span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location check on</span>
+        </div>
+        <h3>Quarterly safety briefing</h3>
+        <p>Tue 12 Jan 2027, <span class="mono">09:00–10:30 GMT</span></p>
+        <p class="muted small" style="margin-top:4px">Expected list of 120 people</p>
+        <div class="a-live-actions desk-only">
+          <a class="btn btn-on-card" href="#"><svg class="ic"><use href="#i-qr"/></svg>Show QR code</a>
+          <a class="btn btn-on-card" href="#">Open session</a>
+        </div>
+      </div>
+      <div class="a-live-side">
+        <div class="a-count"><span class="a-count-big">37</span><span class="a-count-of">of 120</span></div>
+        <p class="muted">attended</p>
+        <div class="meter" role="img" aria-label="37 of 120 attended"><i style="width:30.8%"></i></div>
+        <p class="a-expiry"><svg class="ic"><use href="#i-clock"/></svg><span>Valid until <span class="mono">09:30 GMT</span>, <span class="mono">17:12</span> left</span></p>
+      </div>
+      <div class="a-live-actions mobile-only">
+        <a class="btn btn-on-card" href="#"><svg class="ic"><use href="#i-qr"/></svg>Show QR</a>
+        <a class="btn btn-on-card" href="#">Open</a>
+      </div>
+    </article>
+
+    <h2 class="section-title">Upcoming</h2>
+    <div class="card a-rows">
+      <a class="a-row" href="#"><span class="a-chip"><span>Tue</span><b>12 Jan</b></span><span class="a-row-main"><h4>Team leads sync</h4><span class="muted mono">13:00–13:30 GMT</span></span><span class="a-row-side"><span class="muted small">No QR code yet</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+      <a class="a-row" href="#"><span class="a-chip"><span>Wed</span><b>13 Jan</b></span><span class="a-row-main"><h4>New starter induction</h4><span class="muted mono">14:00–15:30 GMT</span></span><span class="a-row-side"><span class="muted small">Expected list of 18</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+      <a class="a-row" href="#"><span class="a-chip"><span>Thu</span><b>14 Jan</b></span><span class="a-row-main"><h4>Fire warden training</h4><span class="muted mono">10:00–12:00 GMT</span></span><span class="a-row-side"><span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location check on</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+      <a class="a-row" href="#"><span class="a-chip"><span>Mon</span><b>18 Jan</b></span><span class="a-row-main"><h4>Supplier onboarding call</h4><span class="muted mono">16:00–17:00 CET</span></span><span class="a-row-side"><span class="muted small">Expected list of 9</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+    </div>
+
+    <h2 class="section-title">Past</h2>
+    <div class="card a-rows">
+      <a class="a-row" href="#"><span class="a-chip"><span>Thu</span><b>17 Dec</b></span><span class="a-row-main"><h4>Year-end town hall</h4><span class="muted">2026, <span class="mono">15:00–16:00 GMT</span></span></span><span class="a-row-side"><span><span class="mono">142</span> attended</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+      <a class="a-row" href="#"><span class="a-chip"><span>Tue</span><b>8 Dec</b></span><span class="a-row-main"><h4>Data protection refresher</h4><span class="muted">2026, <span class="mono">11:00–12:00 GMT</span></span></span><span class="a-row-side"><span><span class="mono">48</span> of <span class="mono">60</span> attended</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+      <a class="a-row" href="#"><span class="a-chip"><span>Wed</span><b>2 Dec</b></span><span class="a-row-main"><h4>Project kick-off, Pune office</h4><span class="muted">2026, <span class="mono">10:00–11:00 GMT+5:30</span></span></span><span class="a-row-side"><span><span class="mono">23</span> attended</span></span><svg class="ic a-chev"><use href="#i-right"/></svg></a>
+    </div>
+
+    <div class="a-end"><a class="btn btn-primary btn-fill" href="#"><svg class="ic"><use href="#i-plus"/></svg>New session</a></div>
+  </main>
+</template>
+
+<template id="a-qr">
+  <div class="a-qr-screen">
+    <div class="a-qr-top">
+      <a class="backlink" href="#"><svg class="ic"><use href="#i-left"/></svg>Quarterly safety briefing</a>
+      <button class="btn btn-on-page desk-only" type="button"><svg class="ic"><use href="#i-expand"/></svg>Full screen</button>
+    </div>
+    <div class="a-qr-body">
+      <h1 class="a-qr-title">Scan to mark attendance</h1>
+      <div class="qr" data-qr="1201" role="img" aria-label="QR code for Quarterly safety briefing"></div>
+      <div class="a-facts">
+        <div><div class="a-fact-label">Valid until</div><div class="a-fact-value">09:30 GMT</div><div><span class="mono">17:12</span> left</div></div>
+        <div><div class="a-fact-label">Attended</div><div class="a-fact-value">37 of 120</div></div>
+        <div><span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location check on</span></div>
+      </div>
+    </div>
+    <div class="a-qr-foot">
+      <button class="btn btn-on-page" type="button"><svg class="ic"><use href="#i-qr"/></svg>New QR code</button>
+      <button class="btn btn-on-page" type="button"><svg class="ic"><use href="#i-stop"/></svg>Stop QR code</button>
+    </div>
+  </div>
+</template>
+
+<template id="a-checkin">
+  <div data-tpl="att-topbar"></div>
+  <main class="wrap wrap-narrow a-checkin stack-16">
+    <div class="msg msg-ok" role="status">
+      <div class="msg-head"><span class="msg-icon"><svg class="ic"><use href="#i-check"/></svg></span>Attendance recorded</div>
+      <div class="stack-8">
+        <p class="strong">Quarterly safety briefing</p>
+        <p>Tue 12 Jan 2027<br><span class="mono">09:00–10:30 GMT</span></p>
+        <p style="margin-top:16px">Recorded at <span class="mono">09:12 GMT</span></p>
+        <p>Sam Lee, Contoso Ltd</p>
+      </div>
+    </div>
+    <p><a href="#">My attendance</a></p>
+  </main>
+</template>
+
+<template id="a-session">
+  <div data-tpl="org-topbar"></div>
+  <main class="wrap">
+    <a class="backlink" href="#"><svg class="ic"><use href="#i-left"/></svg>Sessions</a>
+    <div class="a-sess-head">
+      <div>
+        <h1 class="page-title">Quarterly safety briefing</h1>
+        <p>Tue 12 Jan 2027, <span class="mono">09:00–10:30 GMT</span></p>
+        <div class="tags" style="margin-top:12px">
+          <span class="tag tag-green"><svg class="ic"><use href="#i-qr"/></svg>QR code live until <span class="mono">09:30 GMT</span></span>
+          <span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location check on</span>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-fill" href="#"><svg class="ic"><use href="#i-qr"/></svg>Show QR code</a>
+    </div>
+
+    <section class="card" aria-label="Attendance">
+      <div class="a-att-top">
+        <h2 class="a-att-count">37 of 120 attended</h2>
+        <span class="muted small desk-only">In order of recorded time</span>
+      </div>
+      <div class="att-list">
+        <div class="att-row att-headrow"><span>Name and organisation</span><span>Email</span><span>Recorded</span><span>Details</span></div>
+        <div class="att-row"><span class="att-name">Grace Okafor</span><span class="att-email">grace.okafor@woodgrovebank.com</span><span class="att-org">Woodgrove Bank</span><span class="att-time mono">09:01 GMT</span><span class="att-tags tags"><span class="tag tag-green"><svg class="ic"><use href="#i-check"/></svg>Scanned</span><span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location passed</span></span></div>
+        <div class="att-row"><span class="att-name">Ana Ruiz</span><span class="att-email">ana.ruiz@fabrikam.com</span><span class="att-org">Fabrikam Inc</span><span class="att-time mono">09:02 GMT</span><span class="att-tags tags"><span class="tag tag-marigold"><svg class="ic"><use href="#i-pencil"/></svg>Added manually</span><span class="tag tag-coral"><svg class="ic"><use href="#i-diamond"/></svg>Not on list</span></span></div>
+        <div class="att-row"><span class="att-name">Tomasz Nowak</span><span class="att-email">t.nowak@northwindtraders.com</span><span class="att-org">Northwind Traders</span><span class="att-time mono">09:03 GMT</span><span class="att-tags tags"><span class="tag tag-green"><svg class="ic"><use href="#i-check"/></svg>Scanned</span><span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location passed</span></span></div>
+        <div class="att-row"><span class="att-name">Leila Haddad</span><span class="att-email">leila.haddad@tailspintoys.com</span><span class="att-org">Tailspin Toys</span><span class="att-time mono">09:09 GMT</span><span class="att-tags tags"><span class="tag tag-green"><svg class="ic"><use href="#i-check"/></svg>Scanned</span><span class="tag tag-coral"><svg class="ic"><use href="#i-diamond"/></svg>Not on list</span></span></div>
+        <div class="att-row"><span class="att-name">Sam Lee</span><span class="att-email">sam.lee@contoso.com</span><span class="att-org">Contoso Ltd</span><span class="att-time mono">09:12 GMT</span><span class="att-tags tags"><span class="tag tag-green"><svg class="ic"><use href="#i-check"/></svg>Scanned</span><span class="tag tag-info"><svg class="ic"><use href="#i-pin"/></svg>Location passed</span></span></div>
+      </div>
+      <p style="margin-top:16px"><a href="#">Show all 37</a></p>
+    </section>
+
+    <div class="groups">
+      <a class="group" href="#"><span><span class="tag tag-alert"><svg class="ic"><use href="#i-cross"/></svg>Missing</span><span class="mono">83</span></span><svg class="ic"><use href="#i-right"/></svg></a>
+      <a class="group" href="#"><span><span class="tag tag-removed"><svg class="ic"><use href="#i-return"/></svg>Removed</span><span class="mono">1</span></span><svg class="ic"><use href="#i-right"/></svg></a>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-on-page" href="#"><svg class="ic"><use href="#i-plus"/></svg>Add attendee</a>
+      <a class="btn btn-on-page" href="#"><svg class="ic"><use href="#i-list"/></svg>Expected list</a>
+      <a class="btn btn-on-page" href="#"><svg class="ic"><use href="#i-download"/></svg>Download CSV</a>
+      <a class="btn btn-on-page" href="#"><svg class="ic"><use href="#i-pencil"/></svg>Edit</a>
+      <button class="btn btn-text btn-danger-text" type="button">Delete session</button>
+    </div>
+  </main>
+</template>
+
+<script src="mockups.js"></script>
+</body>
+</html>

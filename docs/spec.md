@@ -2,6 +2,7 @@
 
 Draft for review, 21 December 2026.
 Built from docs/intent.md (agreed 21 December 2026) and docs/BRAND.md. If this spec and intent.md disagree, intent.md wins until the owner changes it.
+UI design: mockup A, "Session desk" (docs/mockups/mockup-a-session-desk.html, with a screenshot beside it), chosen by the owner on 21 December 2026. Section 4 describes it.
 
 ## Concerns
 
@@ -20,7 +21,7 @@ Built from docs/intent.md (agreed 21 December 2026) and docs/BRAND.md. If this s
    *Decision:* approve the short list in section 3.12. It then goes into TECH_STACK.md.
 
 5. **Some brand colour pairs fail WCAG AA contrast for normal-size text.** AA needs 4.5:1. White on Cerulean measures 3.96:1 and white on Raspberry 3.62:1. As text on white, Sea Green (1.89:1), Marigold (1.62:1) and Coral (2.35:1) are unreadable. The design uses these fills only behind large bold text or icons, and it adds a darker and a lighter text shade of each colour (section 4.3).
-   *Decision:* add these shades to docs/BRAND.md.
+   *Decided 21 December 2026:* the owner approved the ten text shades, the pale tints and the large-text rule for white on Cerulean and Raspberry, unchanged. They are now in docs/BRAND.md under "Accessible shades".
 
 ### Handled in this design, but worth knowing
 
@@ -55,6 +56,7 @@ intent.md is silent on these points, so the spec fills them in. Please confirm o
 - Each session has a time zone, which defaults to the organiser's.
 - Sign-in lasts 7 days on a browser.
 - When an organiser loses the role, their sessions stay and admins can still manage them.
+- The session list puts sessions with a live QR code first, under "Taking attendance now", with the count and time left (SES-2). intent.md says sessions are sorted by scheduled time, so this one group is sorted by code instead. It comes from mockup A.
 
 ## 1. Overview
 
@@ -104,7 +106,12 @@ Every signed-in person is an attendee. Organisers and admins are named in the ad
   - a date, a start time and an end time, with the end after the start
   - a time zone, defaulting to the organiser's browser time zone
   - a location check setting, off by default
-- **SES-2 (M)** Organisers see their own sessions, upcoming first, then past sessions with the newest first. Admins can switch between "My sessions" and "All sessions".
+- **SES-2 (M)** Organisers see their own sessions in three groups. Admins can switch between "My sessions" and "All sessions".
+  - **Taking attendance now:** sessions with a valid QR code, whatever their scheduled time. Each shows the count, the expiry time and the time left.
+  - **Upcoming:** sessions that have not ended, soonest first.
+  - **Past:** sessions that have ended, newest first, with their count.
+
+  While the first group is not empty, the list refreshes every 10 seconds.
 - **SES-3 (M)** An organiser can edit their own session. A change to the location check setting applies to the next QR code.
 - **SES-4 (M)** An organiser can delete their own session after confirming. This permanently deletes its QR codes, attendance records and expected list.
 - **SES-5 (M)** Session times are always shown in the session's time zone, with the zone name.
@@ -413,7 +420,7 @@ All JSON. Errors look like `{"error": "<code>", "message": "<plain English>"}`, 
 | `GET /api/check-in` | signed in | Pending scan: session details, `location_required` |
 | `POST /api/check-in` | signed in | Mark attendance; body `{latitude?, longitude?, accuracy_m?}` |
 | `GET /api/me/attendance` | signed in | Own history (HIS-1) |
-| `GET /api/sessions?scope=mine\|all` | organiser, admin (`all`: admin only) | List sessions |
+| `GET /api/sessions?scope=mine\|all` | organiser, admin (`all`: admin only) | List sessions. Each one carries its times and time zone, `location_check`, the present count, the expected-list size (or null), the active code's `expires_at` (or null) and, for `all`, the owner's name |
 | `POST /api/sessions` | organiser, admin | Create; body `{title, starts_at, ends_at, time_zone, location_check}` |
 | `GET /api/sessions/{id}` | owner, admin | Session, counts, whether a code is active |
 | `PATCH /api/sessions/{id}` | owner, admin | Edit |
@@ -591,7 +598,7 @@ Not used: an ORM (the standard library's `sqlite3` is enough), a CSS framework, 
 | `/` (signed in) | any | Sends organisers and admins to `/sessions` and everyone else to `/my-attendance` | |
 | `/check-in` | attendee | Check-in result, or the location step | Share location and mark attendance (location-checked sessions only) |
 | `/my-attendance` | attendee | History (S); without HIS-1, a "signed in as" note | |
-| `/sessions` | organiser, admin | Session list; admins can switch between Mine and All | New session |
+| `/sessions` | organiser, admin | Dashboard: Taking attendance now, Upcoming and Past (SES-2); admins can switch between Mine and All | New session |
 | `/sessions/new`, `/sessions/:id/edit` | organiser, admin | Session form | Save session |
 | `/sessions/:id` | owner, admin | Session and attendance list | Show QR code |
 | `/sessions/:id/qr` | owner, admin | Lifetime choice, then the code | Generate QR code |
@@ -599,9 +606,70 @@ Not used: an ORM (the standard library's `sqlite3` is enough), a CSS framework, 
 | `/sessions/:id/expected` | owner, admin | Expected list (S) | Save list |
 | `/admin/people` | admin | Organisers and admins | Add person |
 
-There is a top bar with "QR Attendance" on the left and a menu on the right. The menu holds Sessions (organisers), People (admins), My attendance and Sign out. On phones it opens from a "Menu" button. Deleting a session or removing an entry or a person opens a confirmation dialog.
+There is a top bar with "QR Attendance" on the left and a menu on the right. The menu holds Sessions (organisers), People (admins), My attendance and Sign out. At 768 px and wider the menu items sit in the top bar; below that they open from a "Menu" button. Deleting a session or removing an entry or a person opens a confirmation dialog.
+
+Every screen has one layout below 768 px (phones) and one at 768 px and wider (desktop). docs/mockups/mockup-a-session-desk.html shows the dashboard, the QR screen, the check-in result and the session page at both 1280 px and 390 px. Where this section and the mockup differ, this section wins.
 
 ### 4.2 Key layouts
+
+Dashboard (`/sessions`), desktop:
+```
++------------------------------------------------------------------+
+| QR Attendance         Sessions  People  My attendance  Sign out  |
+|                                                                  |
+|   Sessions                       [(check) My sessions | All]     |
+|                                                                  |
+|   Taking attendance now                                          |
+|   +----------------------------------------------------------+   |
+|   | [QR code live] [Location check on]        37 of 120      |   |   count in JetBrains Mono, 72 px
+|   | Quarterly safety briefing                 attended       |   |
+|   | Tue 12 Jan 2027, 09:00-10:30 GMT          [=====-------] |   |   bar plus the words above it
+|   | Expected list of 120 people               Valid until    |   |
+|   |                                           09:30 GMT,     |   |
+|   | Show QR code   Open session               17:12 left     |   |   secondary buttons
+|   +----------------------------------------------------------+   |
+|                                                                  |
+|   Upcoming                                                       |
+|   +----------------------------------------------------------+   |
+|   | [Wed   ] New starter induction     Expected list of 18 > |   |   date chip on --page
+|   | [13 Jan] 14:00-15:30 GMT                                 |   |
+|   | [Thu   ] Fire warden training     [Location check on]  > |   |
+|   | [14 Jan] 10:00-12:00 GMT                                 |   |
+|   +----------------------------------------------------------+   |
+|   Past                                                           |
+|   +----------------------------------------------------------+   |
+|   | [Thu   ] Year-end town hall              142 attended  > |   |
+|   | [17 Dec] 2026, 15:00-16:00 GMT                           |   |
+|   +----------------------------------------------------------+   |
+|                                                                  |
+|   [+ New session]                                                |   primary, end of the page
++------------------------------------------------------------------+
+```
+
+Dashboard, phone: the same groups in one column. The switch fills the width under the heading. The live card stacks the count under the title, and its buttons shorten to "Show QR" and "Open". Each row puts its note (expected list, location check or count) under the time. "New session" fills the width.
+```
++------------------------------------+
+| QR Attendance                 Menu |
+| Sessions                           |
+| [(check) My sessions | All]        |
+| Taking attendance now              |
+| +--------------------------------+ |
+| | [QR code live] [Location on]   | |
+| | Quarterly safety briefing      | |
+| | Tue 12 Jan 2027, 09:00-10:30   | |
+| | 37 of 120  attended            | |
+| | [=====---------]               | |
+| | Valid until 09:30 GMT, 17:12   | |
+| | [Show QR]        [Open]        | |
+| +--------------------------------+ |
+| Upcoming                           |
+| | [13 Jan] New starter induction>| |
+| |          14:00-15:30 GMT       | |
+| |          Expected list of 18   | |
+| ...                                |
+| [+ New session]                    |
++------------------------------------+
+```
 
 Check-in result, phone:
 ```
@@ -659,6 +727,8 @@ QR screen, laptop or projector:
 +------------------------------------------------------------------+
 ```
 
+QR screen, phone: the heading comes first, then the code across the full width, then the facts in a card, then "New QR code" and "Stop QR code" side by side. "Full screen" is offered only at 768 px and wider, because it is for projection.
+
 Session and attendance, phone:
 ```
 +------------------------------------+
@@ -688,7 +758,13 @@ Session and attendance, phone:
 +------------------------------------+
 ```
 
-On screens 768 px and wider, the attendance list becomes a table with the same columns and tags.
+On screens 768 px and wider:
+- "Show QR code" moves to the right of the session heading.
+- Under the heading, tags show "QR code live until 09:30 GMT" while a code is valid, and "Location check on" when the check is on.
+- The attendance list becomes a table with columns "Name and organisation", "Email", "Recorded" and "Details" (the tags). The organisation sits under the name in muted ink. Alternate rows have a `--page` fill instead of divider lines.
+- The actions at the end sit in one row.
+
+On phones the actions form a two-column grid, with "Delete session" as a text button below it.
 
 ### 4.3 Visual design (docs/BRAND.md applied)
 
@@ -741,6 +817,13 @@ All buttons use 19 px bold labels. That size counts as "large text", so white on
   - secondary: the opposite surface colour with ink text
   - destructive: a Raspberry fill with white text, used only inside confirmation dialogs; elsewhere, "Delete" is a text button in `--text-alert`
   - links use `--text-info` and are underlined
+  - a button may start with a small icon. On phones, buttons that sit two to a row drop their icons so labels stay on one line.
+- **Switch:** "My sessions" and "All sessions" (admins only) sit in a white pill. The chosen option has an ink fill and a check icon, so it is not shown by colour alone.
+- **Session tags:** the same pill as the status tags.
+  - QR code live (Sea Green, QR icon)
+  - Location check on (Cerulean, pin)
+- **Progress bar:** 12 px, Sea Green on `--page`, with rounded ends. It always sits next to the same figure in words, for example "37 of 120 attended". It appears only when there is an expected list.
+- **Session rows:** a date chip with the weekday and date in JetBrains Mono, on `--page`, 72 px square on desktop and 56 px on phones. Then the title, the time, a short note and a chevron. The whole row is one link.
 - **Focus:** a 3 px Cerulean outline with a 2 px offset (3.6:1 on the light page and 4.1:1 on the dark page).
 - **Status tags:** pills with a tint background, ink text, a small icon and a word. The word is always there. Shown together, they follow the brand order:
   - Scanned (Sea Green, check icon)
@@ -755,8 +838,9 @@ All buttons use 19 px bold labels. That size counts as "large text", so white on
 - **QR code:** at least 280 px on phones, and it fills the height in full screen. It always sits on a white square with a 4-module quiet zone.
 
 **Layout**
-- Mobile first: single column with 16 px page padding. Width is capped at 560 px for attendee screens and forms, and at 960 px for organiser lists.
-- One primary button per screen, placed at the end of the main content. Other actions are secondary buttons or links.
+- Mobile first: single column with 16 px page padding. Width is capped at 560 px for attendee screens and forms, and at 960 px for organiser lists. On desktop, attendee screens show the same card centred.
+- One layout change, at 768 px: the top bar menu, the live card and session rows, the QR screen, the attendance table and the action rows all switch there.
+- One primary button per screen, placed at the end of the main content. The exception is the session page, where "Show QR code" sits under the heading (section 4.2). Other actions are secondary buttons or links. On phones the primary button fills the width.
 - Touch targets are at least 44 × 44 px.
 - There are no animations. The countdown changes its text once a second, and nothing else moves.
 
@@ -812,6 +896,7 @@ The wording follows BRAND.md: plain, short, and without exclamation marks.
   - `Origin` check; `next` redirect check
 - **Sessions:**
   - title length, end after start, unknown time zone
+  - the session list gives the active code's expiry only while the code is valid, and counts only present entries
   - a daylight-saving date converted correctly
   - delete removes everything in the session
 - **Attendance and CSV:**
@@ -843,5 +928,5 @@ The wording follows BRAND.md: plain, short, and without exclamation marks.
 - Which department runs the pilot, for how long, and what attendance process does it replace?
 - When will publisher verification start, and who holds the Partner Center account?
 - Who writes the privacy notice, and on what legal basis is attendees' data processed?
-- Approve the dependency list (section 3.12) and the added colour shades (section 4.3).
+- Approve the dependency list (section 3.12).
 - Confirm the additions to intent.md listed under Concerns.

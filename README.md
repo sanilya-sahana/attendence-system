@@ -13,6 +13,7 @@ Company employees mark attendance for a session by scanning a temporary QR code.
     docs/intent.md       what the MVP must do
     docs/TECH_STACK.md   tools and conventions
     docs/BRAND.md        look and tone
+    docs/mockups/        UI mockups; mockup A (Session desk) is the chosen design
     docs/STATUS.md       progress and open questions
 
 ## Setup

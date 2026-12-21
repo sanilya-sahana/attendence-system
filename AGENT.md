@@ -5,7 +5,7 @@ QR attendance app for company employees. Backend: Python FastAPI. Frontend: Reac
 ## Read when needed
 - docs/intent.md: what to build (read before any feature work)
 - docs/TECH_STACK.md: before adding code or dependencies
-- docs/BRAND.md: before any UI work
+- docs/mockups/mockup-a-session-desk.html (and .png): the chosen UI design, desktop and mobile; spec.md section 4 wins where they differ
 - docs/STATUS.md: at the start of a session
 
 ## Rules
