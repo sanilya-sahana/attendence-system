@@ -1,7 +1,7 @@
 # QR Attendance: MVP specification
 
 Draft for review, 21 December 2026.
-Built from docs/intent.md (agreed 21 December 2026) and docs/BRAND.md. If this spec and intent.md disagree, intent.md wins until the owner changes it.
+Built from docs/intent.md (agreed 21 December 2026) and .claude/skills/brand/SKILL.md. If this spec and intent.md disagree, intent.md wins until the owner changes it.
 UI design: mockup A, "Session desk" (docs/mockups/mockup-a-session-desk.html, with a screenshot beside it), chosen by the owner on 21 December 2026. Section 4 describes it.
 
 ## Concerns
@@ -17,17 +17,17 @@ UI design: mockup A, "Session desk" (docs/mockups/mockup-a-session-desk.html, wi
 3. **The app stores personal data about people from other organisations.** This includes their name, work email, organisation, check-in time and whether a location check passed. Data protection law (for example GDPR) is likely to apply, and Microsoft's consent screen links to the app's privacy statement.
    *Action:* name an owner for a short privacy notice and agree the legal basis. The design keeps data to a minimum (section 3.10).
 
-4. **Dependencies need approval.** AGENT.md says to ask before adding a dependency, and docs/TECH_STACK.md is empty.
+4. **Dependencies need approval.** AGENTS.md says to ask before adding a dependency, and docs/TECH_STACK.md is empty.
    *Decision:* approve the short list in section 3.12. It then goes into TECH_STACK.md.
 
 5. **Some brand colour pairs fail WCAG AA contrast for normal-size text.** AA needs 4.5:1. White on Cerulean measures 3.96:1 and white on Raspberry 3.62:1. As text on white, Sea Green (1.89:1), Marigold (1.62:1) and Coral (2.35:1) are unreadable. The design uses these fills only behind large bold text or icons, and it adds a darker and a lighter text shade of each colour (section 4.3).
-   *Decided 21 December 2026:* the owner approved the ten text shades, the pale tints and the large-text rule for white on Cerulean and Raspberry, unchanged. They are now in docs/BRAND.md under "Accessible shades".
+   *Decided 21 December 2026:* the owner approved the ten text shades, the pale tints and the large-text rule for white on Cerulean and Raspberry, unchanged. They are now in .claude/skills/brand/SKILL.md under "Accessible shades".
 
 ### Handled in this design, but worth knowing
 
 6. **Granting roles by email could be abused from another tenant.** Anyone from any Entra tenant can sign in, and a tenant's admin can give their own users any email address. Microsoft says never to authorise on the `email` claim. So each organiser or admin entry is tied to a Microsoft account the first time someone signs in with that email. This happens only if the email's domain is verified by that person's own organisation, which the server checks through Microsoft Graph. From then on the role follows the account, not the email. The entries from ADMIN_EMAILS are included. One side effect: someone whose email domain is not verified in their organisation's tenant cannot be made an organiser or admin. See section 3.3.
 
-7. **The location check deters people; it does not prove they are present.** The attendee's browser reports the location, and developer tools or spoofing apps can fake it. The server can check only what it is told, so this check cannot meet AGENT.md's "never trust the client". Accuracy also varies. Phones usually manage tens of metres, while laptops without GPS often know only roughly where they are.
+7. **The location check deters people; it does not prove they are present.** The attendee's browser reports the location, and developer tools or spoofing apps can fake it. The server can check only what it is told, so this check cannot meet AGENTS.md's "never trust the client". Accuracy also varies. Phones usually manage tens of metres, while laptops without GPS often know only roughly where they are.
    The design refuses readings less precise than 100 m, both from the organiser when generating a code and from the attendee. In practice, organisers will need to generate location-checked codes on a phone. Review the 200 m radius and the 100 m cut-off after the first pilot sessions. Refusals are logged by reason, without coordinates, to help with that.
 
 8. **A 24-hour code is easy to pass on.** intent.md allows lifetimes of up to 24 hours. Without the location check, a forwarded link works anywhere for the code's whole lifetime. The app warns the organiser when they choose more than 60 minutes without the location check (QR-6).
@@ -56,6 +56,7 @@ intent.md is silent on these points, so the spec fills them in. Please confirm o
 - Each session has a time zone, which defaults to the organiser's.
 - Sign-in lasts 7 days on a browser.
 - When an organiser loses the role, their sessions stay and admins can still manage them.
+- Guest sign-in (owner's request, 21 Dec 2026), temporary and off by default (`GUEST_SIGN_IN`). When on, `/auth/login` sends people to `/sign-in`, which offers Microsoft (`/auth/login?method=microsoft`) and "Continue as guest" (`POST /auth/guest` with name, email and next, behind the Origin check). A guest is `tenant_id = "guest"`, `object_id` = the lower-cased email, and that email is also the match email, with organisation "Guest". Roles come from the `people` rows for that email on each request and are never bound. Guest sign-ins stop working when the switch is turned off.
 - The session list puts sessions with a live QR code first, under "Taking attendance now", with the count and time left (SES-2). intent.md says sessions are sorted by scheduled time, so this one group is sorted by code instead. It comes from mockup A.
 
 ## 1. Overview
@@ -166,7 +167,7 @@ Every signed-in person is an attendee. Organisers and admins are named in the ad
 ### 2.4 Non-functional requirements
 - **NFR-1 Speed.** On a phone, check-in takes under a minute from scan to confirmation, including Microsoft sign-in. Server work for a check-in takes under 500 ms.
 - **NFR-2 Load.** One server process handles 200 check-ins within 2 minutes without errors or duplicates.
-- **NFR-3 Accessibility.** The app meets WCAG 2.2 AA, and status is never shown by colour alone (BRAND.md).
+- **NFR-3 Accessibility.** The app meets WCAG 2.2 AA, and status is never shown by colour alone (.claude/skills/brand/SKILL.md).
 - **NFR-4 Browsers.** The last two major versions of iOS Safari and Android Chrome for attendees. The last two major versions of Edge, Chrome, Safari and Firefox on desktop for organisers.
 - **NFR-5 Time.** The server stores times in UTC. The app always shows them with a time zone.
 - **NFR-6 Security.** The server enforces every rule. Secrets live only in `.env`.
@@ -193,7 +194,7 @@ Every signed-in person is an attendee. Organisers and admins are named in the ad
                                    +-------------------------------+
 ```
 
-- The server signs people in itself, using the authorisation code flow with PKCE as a confidential client. The browser holds only an opaque session cookie. This keeps all rules on the server, as AGENT.md requires.
+- The server signs people in itself, using the authorisation code flow with PKCE as a confidential client. The browser holds only an opaque session cookie. This keeps all rules on the server, as AGENTS.md requires.
 - Everything is served from one origin, so cookies, redirects and the browser location API work without cross-origin set-up. In development, Vite proxies `/api`, `/auth` and `/s` to FastAPI to keep a single origin.
 
 ### 3.2 Sign-in and identity
@@ -282,7 +283,7 @@ Check 4 repeats the check made at scan time, as a safeguard. A pending scan that
 - Otherwise it calls `GET /api/check-in`.
   - If no location is needed, it posts straight away and shows the result.
   - If a location is needed, it shows the session and the "Share location and mark attendance" button. The browser's permission prompt comes after that tap, so attendees expect it.
-- If the browser refuses or cannot get a location, the page shows the `location_required` message with "Try again".
+- If the browser refuses or cannot get a location, the page explains how to fix it, with steps for the attendee's phone, and "Try again" asks for the location again straight away (22 Dec 2026). "Turn on location" is shown when the phone's location is off: Android Chrome answers "position unavailable" or times out, or the site is allowed but the device refused. "Location needed" is shown when the site is blocked. Safari on iPhone gives the same answer for both, so iPhone always gets "Turn on location" with steps that cover both. A page cannot switch location on or open the phone's settings.
 
 ### 3.5 QR codes
 - **Token:** `secrets.token_urlsafe(16)`, which is 128 bits, unguessable, and 22 characters long. The link is `{APP_BASE_URL}/s/{token}`. A short link keeps the code sparse, so it scans from the back of a room.
@@ -484,7 +485,7 @@ When a session is created, `starts_at` and `ends_at` are local wall-clock times 
 - A new value is issued at sign-in. The cookie lasts 7 days once signed in, and 30 minutes before sign-in.
 
 **Request checks**
-- CSRF: as well as `SameSite=Lax`, every non-GET request to `/api/*` and `/auth/logout` must carry an `Origin` header equal to `APP_BASE_URL`.
+- CSRF: as well as `SameSite=Lax`, every non-GET request to `/api/*` and `/auth/logout` must carry an `Origin` header equal to `APP_BASE_URL`. Exception for HTTPS tunnels that rewrite our own Origin to the local address (Microsoft dev tunnels do): the request is also accepted when `X-Forwarded-Host` is the `APP_BASE_URL` host and `Origin` is `http://` plus the `Host` header. Other sites' Origins are not rewritten, so they are still refused.
 - Redirects: `next` must be a relative path that starts with a single `/`. Anything else becomes `/`.
 
 **Headers:**
@@ -766,7 +767,7 @@ On screens 768 px and wider:
 
 On phones the actions form a two-column grid, with "Delete session" as a text button below it.
 
-### 4.3 Visual design (docs/BRAND.md applied)
+### 4.3 Visual design (.claude/skills/brand/SKILL.md applied)
 
 **Colour tokens** (CSS custom properties in `tokens.css`; dark mode follows `prefers-color-scheme`)
 
@@ -792,7 +793,7 @@ On phones the actions form a two-column grid, with "Delete session" as a text bu
 | `--tint-info` | #D4EAF1 | #041E27 | |
 | `--tint-alert` | #FCDEE5 | #351018 | |
 
-Every text shade reaches at least 4.5:1 on both the page and card colours of its mode. The light shades follow BRAND.md's rule of darker small text on light backgrounds and lighter on dark, and extend it to all five colours.
+Every text shade reaches at least 4.5:1 on both the page and card colours of its mode. The light shades follow the brand's rule of darker small text on light backgrounds and lighter on dark, and extend it to all five colours.
 
 **Typography** (fonts served by the app, `font-display: swap`)
 
@@ -832,7 +833,7 @@ All buttons use 19 px bold labels. That size counts as "large text", so white on
   - Location passed (Cerulean, pin)
   - Missing (Raspberry, cross)
   - Removed (muted ink on `--page`, return arrow)
-- **Messages:** a tinted card with an icon, a short heading and one or two sentences. There is no coloured side stripe or top line (BRAND.md "Avoid").
+- **Messages:** a tinted card with an icon, a short heading and one or two sentences. There is no coloured side stripe or top line (brand "Avoid").
 - **Lists:** items inside a card are separated by space, not divider lines.
 - **Form fields:** the label sits above the field, which is 48 px tall. An error appears below the field with a cross icon and text in `--text-alert`, never as a colour change alone.
 - **QR code:** at least 280 px on phones, and it fills the height in full screen. It always sits on a white square with a 4-module quiet zone.
@@ -850,7 +851,7 @@ All buttons use 19 px bold labels. That size counts as "large text", so white on
 
 ### 4.4 Messages
 
-The wording follows BRAND.md: plain, short, and without exclamation marks.
+The wording follows the brand's tone: plain, short, and without exclamation marks.
 
 | Code or place | Heading | Text |
 |---|---|---|
@@ -872,7 +873,7 @@ The wording follows BRAND.md: plain, short, and without exclamation marks.
 
 ## 5. Testing
 
-**Backend tests (pytest).** MSAL and Graph are replaced by fakes, and signed-in users are created directly as `browser_sessions` rows. AGENT.md requires these tests to pass before work is reported as done. The first group proves the success criterion "the server never accepts an expired, duplicate or out-of-range scan".
+**Backend tests (pytest).** MSAL and Graph are replaced by fakes, and signed-in users are created directly as `browser_sessions` rows. AGENTS.md requires these tests to pass before work is reported as done. The first group proves the success criterion "the server never accepts an expired, duplicate or out-of-range scan".
 
 - **Check-in rules:**
   - a code expired at scan time; a code cancelled at scan time

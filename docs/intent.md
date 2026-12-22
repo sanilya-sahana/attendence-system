@@ -53,7 +53,7 @@ These are in the MVP, but they move to a later release if time runs short.
 - Attendee history: attendees see the sessions they have attended.
 
 ## Not supported
-- Personal Microsoft accounts and other sign-in methods
+- Personal Microsoft accounts and other sign-in methods. Exception, added 21 Dec 2026 at the owner's request: a temporary guest sign-in (full name and email, not verified) behind the `GUEST_SIGN_IN` switch, off by default, for testing until Microsoft sign-in works. Guests get the roles listed for the email they type. It is not for production.
 - A scanner inside the app, or a native mobile app
 - Presence checks other than QR expiry and the optional location check
 
@@ -63,7 +63,7 @@ These are in the MVP, but they move to a later release if time runs short.
 - Hosting: not decided. Build it to run locally first.
 - Scale: pilot sessions have 50–200 attendees.
 - Data: each attendance record stores name, work email, organisation and time. Records are kept until an organiser or admin deletes the session, which also deletes its records.
-- Mobile first. Dates and times are always shown with the time zone (see docs/BRAND.md).
+- Mobile first. Dates and times are always shown with the time zone (see .claude/skills/brand/SKILL.md).
 - Deadline: none fixed.
 
 ## Success looks like

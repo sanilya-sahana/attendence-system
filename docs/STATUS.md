@@ -5,17 +5,30 @@
 - Intent interview (21 Dec 2026): docs/intent.md rewritten; the earlier open questions are answered there
 - docs/spec.md drafted (21 Dec 2026): requirements, design and UI, with concerns at the top
 - UI mockups (21 Dec 2026): three designs in docs/mockups/, each at desktop and mobile width with a screenshot. The owner chose mockup A, "Session desk". Spec section 4 and SES-2 were updated to match. Mockups B and C are kept for reference only.
-- Colour shades approved (21 Dec 2026): the text shades, tints and the large-text rule for white on Cerulean and Raspberry are in docs/BRAND.md ("Accessible shades")
+- Colour shades approved (21 Dec 2026): the text shades, tints and the large-text rule for white on Cerulean and Raspberry are in .claude/skills/brand/SKILL.md ("Accessible shades")
 - docs/plan.md drafted (21 Dec 2026): files, phased order of work, risks, and proof (unit, end-to-end and real-device tests). The owner approved its three additions to the spec: Playwright end-to-end tests, `backend/app/clock.py`, and the test-only fake sign-in server `backend/tests/e2e_app.py`
 - AGENT.md renamed to AGENTS.md (21 Dec 2026)
+- Plan phase 0 (21 Dec 2026): owner approved the dependency list and the spec's additions; docs/TECH_STACK.md filled in; stale BRAND.md and AGENT.md references fixed
+- Plan phase 1, foundations (21 Dec 2026): backend and frontend skeletons, schema, sign-in and sign-out (MSAL behind a fakeable interface), /api/me, config admins, security headers, Origin and redirect checks, test harness with fake Microsoft sign-in (backend/tests/e2e_app.py) and Playwright. Not yet checked with a real Entra registration.
+- Plan phase 2, core loop (21 Dec 2026): sessions, dashboard, QR codes, scan and check-in, attendance list, polling. Not yet tried on a real phone through a tunnel.
+- Plan phase 3, admin screen (21 Dec 2026): add and remove organisers and admins, binding through a verified email, Mine and All switch. An entry added while the person is already signed in binds on their next request, not only at their next sign-in.
+- Plan phase 4, organiser tools (21 Dec 2026): manual add, removal kept as removed, CSV export.
+- Plan phase 5, location check (21 Dec 2026): organiser position on code generation, attendee check within 200 m and 100 m accuracy, refusal logging without coordinates. Not yet tried on a real phone.
+- Plan phase 6, should-haves (21 Dec 2026): expected attendee list (paste or CSV file, Missing group, Not on list, "x of y attended"), attendee history.
+- Plan phase 7, partly (21 Dec 2026): README run instructions; load script backend/scripts/load_checkin.py passed locally (200 check-ins in 22 s, all recorded once, slowest check-in 159 ms).
+- Guest sign-in (21 Dec 2026), at the owner's request while Microsoft sign-in is unavailable: `GUEST_SIGN_IN=true` offers "Continue as guest" (full name and email, not checked). Off by default; a guest gets the roles listed for the typed email, without binding them. intent.md, spec.md, README and .env.example note it.
+- Fixed (21 Dec 2026): on the expected list page, text typed before the saved list loaded was overwritten, so Save could store an empty list. The form now waits for the load. Found as a test that failed 1 run in 16.
+- Tunnel fix (22 Dec 2026): Microsoft dev tunnels rewrite the page's Origin to http://localhost:5173, so every change through the tunnel was refused as "came from another site". The Origin check now also accepts exactly that rewrite: X-Forwarded-Host must be the APP_BASE_URL host and Origin must be http:// plus the forwarded Host. Other sites' Origins still pass through the tunnel unchanged and are refused. Checked against the live tunnel.
+- Fixed (22 Dec 2026): on the session list, "Show QR code" and "Open session" touched and sat at different heights on desktop. The desk-only class reset the button row's display; it now only hides on phones. Labels stay on one line and the row wraps when narrow.
+- Location off on the attendee's phone (22 Dec 2026): "Share location and mark attendance" now shows "Turn on location" with steps for iPhone or Android (or "Location needed" when only this site is blocked), and Try again asks for the location again at once. The browser tests stand in for a phone with location off; still to try on real iPhone and Android phones.
+- Tests (22 Dec 2026): 269 backend tests (pytest) and 45 end-to-end tests (Playwright) pass; type checks pass.
 
 ## Next
-- Owner confirms the new item in the spec's "Additions to intent.md": live sessions listed first under "Taking attendance now"
-- Owner reviews docs/spec.md: the concerns, and the "Additions to intent.md" list
-- Approve the dependency list (spec section 3.12), then fill in docs/TECH_STACK.md (add Playwright, already approved)
-- Fix stale references: docs/BRAND.md is now .claude/skills/brand/SKILL.md, and spec.md still says AGENT.md
-- Dev team: Entra test registration (spec section 3.2); start publisher verification
-- Build step 1 of the spec's build order: foundations
+- Turn guest sign-in off (`GUEST_SIGN_IN=false`) once Microsoft sign-in works, and before the app is reachable by others; then consider removing it
+- Dev team: Entra test registration (spec section 3.2), then fill in .env; start publisher verification
+- Sign in with a real work account on localhost (phase 1 check), then from another organisation's account
+- Choose a tunnel tool; check in from a real phone (phase 2 check) and with the location check on (phase 5 check)
+- Phase 7 still to do: hosting, privacy notice, timing on five or more phones, VoiceOver and TalkBack walk-through
 
 ## Open questions
 - Where will the app be hosted? This also decides whether SQLite stays.

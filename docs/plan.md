@@ -30,6 +30,7 @@ Everything is new except the docs. Phase numbers refer to section 2.
 | `requirements.txt` | fastapi, uvicorn, msal, httpx, segno, tzdata | 1 |
 | `requirements-dev.txt` | pytest | 1 |
 | `app/main.py` | App factory, routers, security headers, `Origin` check, serving `frontend/dist` | 1 |
+| `app/errors.py` (added in the build) | The `{error, message}` responses and validation errors | 1 |
 | `app/config.py` | Reads `.env`: `APP_BASE_URL`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ADMIN_EMAILS`, `DATABASE_PATH` | 1 |
 | `app/rules.py` | The fixed values in spec section 3.11 | 1 |
 | `app/clock.py` **(new)** | `now()` returning aware UTC time; tests replace it | 1 |
@@ -49,7 +50,7 @@ Everything is new except the docs. Phase numbers refer to section 2.
 | `app/routes/attendance.py` | List, CSV, manual add, removal | 2, 4 |
 | `app/routes/admin.py` | People list, add, remove | 3 |
 | `app/routes/expected.py` | Expected list | 6 |
-| `tests/conftest.py` | Temp database per test, fake MSAL and Graph, a controllable clock, helpers that create signed-in users as `browser_sessions` rows | 1 |
+| `tests/conftest.py`, `tests/fakes.py` | Temp database per test, fake MSAL and Graph, a controllable clock. Users sign in through the real `/auth` routes with the fake MSAL, rather than as rows written directly. | 1 |
 | `tests/test_*.py` | Unit and API tests (section 4.1) | every phase |
 | `tests/e2e_app.py` **(new)** | Test-only server for Playwright: fake Microsoft sign-in page, a clock that can be moved forward, a helper that returns a session's current QR link | 1 |
 | `scripts/load_checkin.py` | NFR-2 load script: 200 check-ins within 2 minutes against `e2e_app` | 7 |
@@ -67,7 +68,8 @@ Everything is new except the docs. Phase numbers refer to section 2.
 | `src/usePoll.ts` | Polling every 5 or 10 seconds while a code is live | 2 |
 | `src/styles/tokens.css`, `src/styles/base.css` | Colour tokens, type scale, light and dark mode (spec section 4.3) | 1 |
 | `public/fonts/*.woff2`, `public/fonts/OFL.txt` | Instrument Sans, Instrument Serif, JetBrains Mono and their licence | 1 |
-| `src/components/` | TopBar and Menu, Button, Card, Message, Tag, Switch, ProgressBar, DateChip, SessionRow, LiveSessionCard, ConfirmDialog, Countdown, QrImage, FormField, Icons | 1–2, added to as needed |
+| `src/components/` | As built: TopBar (with the menu), Message, Tag, ConfirmDialog, Field, Guard (sign-in and role check), Icon. Cards, rows, the switch and the progress bar are CSS classes in the pages. | 1–2, added to as needed |
+| `src/me.tsx`, `src/env.d.ts` (added in the build) | The signed-in person for every page; CSS module declaration for type checks | 1 |
 | `src/pages/SignIn.tsx` | Sign-in screen, `?error=` messages | 1 |
 | `src/pages/CheckIn.tsx` | Result, refusal and location step | 2, 5 |
 | `src/pages/Sessions.tsx` | Dashboard: Taking attendance now, Upcoming, Past; Mine or All for admins | 2 |
@@ -132,6 +134,8 @@ Nothing in this phase is code. Phase 1 cannot start until the first two are done
 **Done when:** the CSV opens in Excel with names intact, times in the session's zone and formula characters neutralised.
 
 ### Phase 5: Location check
+As built, the backend rules for steps 1–3 went in with phase 2, because the check-in rules run as one sequence. Phase 5 added their tests, the screens and the browser tests.
+
 1. `location.py`: distance and thresholds.
 2. Generating a code with the organiser's position, refusing missing or imprecise readings.
 3. Check-in rules 6–8 and refusal logging without coordinates.
@@ -272,7 +276,7 @@ These run in a real browser against the built app. Attendee tests use a phone vi
 | `location.spec.ts`: organiser imprecise | Organiser's accuracy 500 m → "Cannot use your location", and no code is made | LOC-1 |
 | `location.spec.ts`: long-code warning | 4 h lifetime with the check off shows the QR-6 warning; with the check on, no warning | QR-6 |
 | `auth.spec.ts` | Personal account → "Use your work account"; sign out returns to the sign-in screen; `/` sends an attendee to My attendance and an organiser to Sessions | AUTH-1, AUTH-3 |
-| `sessions.spec.ts` | Create a session in `America/New_York` and see its times shown with that zone; edit it; dashboard groups and the live card with countdown; delete with confirmation, after which the old QR link says expired | SES-1 to SES-5 |
+| `sessions.spec.ts` | Create a session in `America/New_York` and see its times shown with that zone; edit it; dashboard groups and the live card with countdown; delete with confirmation. (As built, the old link of a deleted session says "This link does not work", because its code is deleted with it; `checkin.spec.ts` checks this.) | SES-1 to SES-5 |
 | `qr.spec.ts` | New code replaces the old one (the old link says expired); stop the code; reload the QR screen and see the same code; full screen offered only at desktop width | QR-2, QR-4 |
 | `attendance.spec.ts` | Add an attendee manually ("Added manually" tag), refuse a duplicate email, remove an entry (moves to "Removed", count drops), download the CSV and check its rows | ATT-1 to ATT-4 |
 | `admin.spec.ts` | Admin adds an organiser by email ("Waiting for first sign-in"), that person signs in and creates a session, the admin removes them and their next page load is refused; the config admin has no Remove button; the Mine and All switch | ROLE-1 to ROLE-4 |

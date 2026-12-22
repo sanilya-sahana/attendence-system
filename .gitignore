@@ -1,0 +1,19 @@
+# Secrets and local data
+.env
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.e2e/
+
+# Tools
+.playwright-mcp/

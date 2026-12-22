@@ -1,0 +1,40 @@
+/* Colour tokens, fonts and type (spec 4.3, .claude/skills/brand/SKILL.md). Dark mode follows the system. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --page: #F0F4F5; --card: #FFFFFF; --ink: #073B4C; --ink-muted: #456B78;
+  --primary: #06D6A0; --on-primary: #073B4C;
+  --secondary: #FFC145; --tertiary: #F78C6B;
+  --info: #118AB2; --alert: #EF476F; --on-alert: #FFFFFF;
+  --text-green: #047F5F; --text-marigold: #986500; --text-coral: #CD390B; --text-info: #0F789B; --text-alert: #DB1343;
+  --tint-green: #D2F8EE; --tint-marigold: #FFF4DE; --tint-coral: #FEEAE4; --tint-info: #D4EAF1; --tint-alert: #FCDEE5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #04232E; --card: #000000; --ink: #CDD8DB; --ink-muted: #93A9B0;
+    --text-green: #38DEB3; --text-marigold: #FFD278; --text-coral: #F9A388; --text-info: #25B9EA; --text-alert: #F26D8C;
+    --tint-green: #012F23; --tint-marigold: #382A0F; --tint-coral: #361F18; --tint-info: #041E27; --tint-alert: #351018;
+  }
+}
