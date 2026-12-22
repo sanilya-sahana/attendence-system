@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type Attendance, type AttendanceEntry, type SessionSummary } from "../api";
-import { formatRange, formatTime } from "../format";
+import { formatTime } from "../format";
+import { DateRange } from "../components/DateRange";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Icon } from "../components/Icon";
 import { Message } from "../components/Message";
@@ -92,7 +93,7 @@ export function SessionDetail() {
       <div className="sess-head">
         <div>
           <h1 className="page-title">{session.title}</h1>
-          <p>{formatRange(session.starts_at, session.ends_at, tz)}</p>
+          <p><DateRange start={session.starts_at} end={session.ends_at} timeZone={tz} /></p>
           <div className="tags" style={{ marginTop: 12 }}>
             {session.active_qr_expires_at && (
               <Tag kind="live">QR code live until&nbsp;<span className="mono">{formatTime(session.active_qr_expires_at, tz)}</span></Tag>
@@ -109,11 +110,6 @@ export function SessionDetail() {
           {counts.not_on_list > 0 && <span className="muted small">and {counts.not_on_list} not on the list</span>}
           <span className="muted small desk-only">In order of recorded time</span>
         </div>
-        {counts.expected && (
-          <div className="meter" role="img" aria-label={countText} style={{ marginBottom: 16 }}>
-            <i style={{ width: `${Math.min(100, (100 * counts.expected_present) / counts.expected)}%` }} />
-          </div>
-        )}
         {attendance.present.length === 0 ? (
           <p className="muted">No one has been recorded yet.</p>
         ) : (

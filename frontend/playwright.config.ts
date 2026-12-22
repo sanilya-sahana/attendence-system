@@ -9,6 +9,8 @@ const python = process.platform === "win32" ? ".venv\\Scripts\\python.exe" : ".v
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
+  forbidOnly: true, // a stray test.only would silently skip the rest
+  retries: 0,      // a flaky test fails the run instead of passing on retry
   workers: 1,
   timeout: 60_000,
   expect: { timeout: 15_000 },

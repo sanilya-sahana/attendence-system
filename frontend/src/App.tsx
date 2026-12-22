@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { Guard } from "./components/Guard";
 import { Message } from "./components/Message";
 import { TopBar } from "./components/TopBar";
@@ -24,9 +24,11 @@ function NotFound() {
 }
 
 export function App() {
+  // The QR screen is for projection, so it has no top bar (mockup A, spec 4.2); its back link leads out.
+  const qrScreen = /^\/sessions\/[^/]+\/qr\/?$/.test(useLocation().pathname);
   return (
     <>
-      <TopBar />
+      {!qrScreen && <TopBar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/sign-in" element={<SignInRoute />} />

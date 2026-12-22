@@ -29,7 +29,6 @@ test("paste a list, see missing people, the count and Not on list", async ({ bro
 
   await page.goto(`/sessions/${id}`);
   await expect(page.getByRole("heading", { name: "1 of 3 attended" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "1 of 3 attended" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Carol Visitor" })).toContainText("Not on list");
   await expect(page.getByRole("row").filter({ hasText: "Sam Lee" })).not.toContainText("Not on list");
   await page.getByText("Missing", { exact: true }).click();

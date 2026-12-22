@@ -37,11 +37,6 @@ export function timeRange(startIso: string, endIso: string, timeZone: string): s
   return `${clockTime(startIso, timeZone)}–${clockTime(endIso, timeZone)} ${zoneName(startIso, timeZone)}`;
 }
 
-/** "Tue 12 Jan 2027, 09:00–10:30 GMT" */
-export function formatRange(startIso: string, endIso: string, timeZone: string): string {
-  return `${formatDate(startIso, timeZone)}, ${timeRange(startIso, endIso, timeZone)}`;
-}
-
 /** Weekday and "12 Jan" for the date chip */
 export function chip(iso: string, timeZone: string): { weekday: string; day: string; year: string } {
   const p = parts(iso, timeZone, { weekday: "short", day: "numeric", month: "short", year: "numeric" });

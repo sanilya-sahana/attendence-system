@@ -65,6 +65,14 @@ accepts that rewrite only when `X-Forwarded-Host` is the `APP_BASE_URL` host.
 uvicorn needs to run. Set `APP_BASE_URL` to the public HTTPS address.
 
 ## Tests
+One command runs everything and fails if anything fails:
+
+    cd frontend && npm test
+
+It runs, in order, the backend unit and API tests, the type check and the end-to-end tests, then prints a
+PASS or FAIL line for each and exits with 1 if any failed. A stray `test.only` fails the end-to-end run, and
+there are no retries, so a flaky test shows up as a failure. The steps on their own:
+
     cd backend  && .venv/Scripts/python -m pytest               # unit and API tests
     cd frontend && npx tsc --noEmit                              # type checks
     cd frontend && npx playwright test                           # end-to-end tests

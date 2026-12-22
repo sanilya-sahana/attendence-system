@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, type SessionList, type SessionSummary } from "../api";
-import { chip, countdown, formatRange, formatTime, timeRange } from "../format";
+import { chip, countdown, formatTime, timeRange } from "../format";
+import { DateRange } from "../components/DateRange";
 import { Icon } from "../components/Icon";
 import { Message } from "../components/Message";
 import { Tag } from "../components/Tag";
@@ -28,7 +29,7 @@ function LiveCard({ s, now, showOwner }: { s: SessionSummary; now: number; showO
           {s.location_check && <Tag kind="location_on" />}
         </div>
         <h3>{s.title}</h3>
-        <p>{formatRange(s.starts_at, s.ends_at, s.time_zone)}</p>
+        <p><DateRange start={s.starts_at} end={s.ends_at} timeZone={s.time_zone} /></p>
         {s.expected_count && <p className="muted small" style={{ marginTop: 4 }}>Expected list of {s.expected_count} people</p>}
         {showOwner && <p className="muted small">Organiser: {s.owner_name}</p>}
         <div className="live-actions desk-only">
@@ -78,6 +79,7 @@ function Row({ s, past, showOwner }: { s: SessionSummary; past: boolean; showOwn
           <>
             {s.location_check && <Tag kind="location_on" />}
             {s.expected_count && <span className="muted small">Expected list of {s.expected_count}</span>}
+            {!s.location_check && !s.expected_count && <span className="muted small">No QR code yet</span>}
           </>
         )}
       </span>

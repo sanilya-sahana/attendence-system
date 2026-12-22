@@ -15,4 +15,5 @@ QR attendance app for company employees. Backend: Python FastAPI. Frontend: Reac
 - The server enforces QR expiry and duplicate checks; never trust the client.
 - Never commit secrets. Keep them in .env and list the names in .env.example.
 - Add tests for backend logic and run them before reporting work as done.
+- Before reporting work as done, run `npm test` in frontend/ and make sure it passes. It runs the backend unit and API tests (pytest), the type check and the end-to-end tests (Playwright), and fails if any of them fails.
 - Update docs/STATUS.md after each completed task.

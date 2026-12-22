@@ -85,7 +85,7 @@ svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor
 .meter { display: block; height: 12px; border-radius: 6px; background: var(--page); overflow: hidden; }
 .meter > i { display: block; height: 100%; background: var(--primary); border-radius: 6px; }
 
-.qr { background: #FFFFFF; border-radius: 16px; padding: 8px; }
+.qr { background: #FFFFFF; padding: 8px; } /* a white square (spec 4.3) */
 .qr img { display: block; width: 100%; height: auto; min-width: 264px; image-rendering: pixelated; }
 
 /* ---------- Messages ---------- */
@@ -203,23 +203,23 @@ dialog::backdrop { background: rgb(4 35 46 / 0.6); }
 .att-count { font: 500 22px/28px var(--mono); }
 @media (min-width: 768px) { .att-count { font-size: 28px; line-height: 34px; } }
 .att-list { display: grid; gap: 20px; }
-.att-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name time" "email email" "org org" "tags tags" "act act"; column-gap: 12px; }
+.att-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name time" "email act" "org act" "tags tags"; column-gap: 12px; }
 .att-name { grid-area: name; font-weight: 600; }
 .att-time { grid-area: time; }
 .att-email { grid-area: email; font-size: 14px; line-height: 20px; color: var(--ink-muted); overflow-wrap: anywhere; }
 .att-org { grid-area: org; font-size: 14px; line-height: 20px; }
 .att-tags { grid-area: tags; margin-top: 8px; }
-.att-act { grid-area: act; justify-self: start; }
+.att-act { grid-area: act; justify-self: end; align-self: center; }
 .att-act .btn { min-height: 44px; font-size: 16px; padding: 0 4px; }
 .att-headrow { display: none; }
 @media (min-width: 768px) {
   .att-list { gap: 4px; }
-  .att-row { grid-template-columns: 1fr 240px 104px 252px 88px; grid-template-areas: "name email time tags act" "org email time tags act"; column-gap: 16px; align-items: center; padding: 10px 14px; border-radius: 10px; }
+  .att-row { grid-template-columns: 1fr 200px 96px 252px 72px; grid-template-areas: "name email time tags act" "org email time tags act"; column-gap: 16px; align-items: center; padding: 10px 14px; border-radius: 10px; }
   .att-row:nth-child(even) { background: var(--page); }
   .att-email { color: var(--ink); }
   .att-org { color: var(--ink-muted); }
   .att-tags { margin-top: 0; }
-  .att-headrow { display: grid; font: 600 14px/20px var(--sans); color: var(--ink-muted); padding: 4px 14px; }
+  .att-headrow { display: grid; font: 600 14px/20px var(--sans); color: var(--ink-muted); padding: 4px 14px; white-space: nowrap; }
   .att-headrow > span { grid-area: auto; }
 }
 .groups { display: grid; gap: 8px; margin-top: 12px; }
@@ -233,6 +233,9 @@ dialog::backdrop { background: rgb(4 35 46 / 0.6); }
 @media (min-width: 768px) { .actions { display: flex; flex-wrap: wrap; margin-top: 32px; } }
 
 /* ---------- Sign-in ---------- */
+/* Check-in result: under the top bar on phones, lower on desktop (mockup A) */
+.checkin { padding-top: 0; }
+@media (min-width: 768px) { .checkin { padding-top: 48px; } }
 .signin { padding-top: 32px; }
 .signin-line { font: 400 22px/30px var(--serif); }
 @media (min-width: 768px) { .signin { padding-top: 96px; } }

@@ -149,7 +149,7 @@ export function CheckIn() {
   }
 
   return (
-    <main className="wrap wrap-narrow stack-16" style={{ paddingTop: 16 }}>
+    <main className="wrap wrap-narrow stack-16 checkin">
       <h1 className="visually-hidden">Check in</h1>
       {content}
       <p><Link to="/my-attendance">My attendance</Link></p>
