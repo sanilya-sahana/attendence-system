@@ -1,0 +1,17 @@
+# Keep secrets, local state and build output out of the build context.
+.env
+**/.env
+.git
+data
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+frontend/dist
+frontend/.e2e
+frontend/test-results
+frontend/playwright-report
+.playwright-mcp
+docs
+backend/tests
+backend/scripts
