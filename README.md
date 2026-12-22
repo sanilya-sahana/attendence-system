@@ -10,6 +10,8 @@ Company employees mark attendance for a session by scanning a temporary QR code.
 
 ## Project layout
     AGENTS.md                      instructions for coding agents
+    package.json, scripts/dev.mjs  npm start: runs the backend and the frontend together
+    Dockerfile, compose.yaml       one container serving the whole app on port 8000
     backend/                       FastAPI app (app/), tests (tests/), load script (scripts/)
     frontend/                      React app (src/), end-to-end tests (e2e/)
     docs/intent.md                 what the MVP must do
@@ -39,7 +41,17 @@ Needs Python 3.13 and Node 24.
        npx playwright install chromium    # only for the end-to-end tests
 
 ## Running it locally
-Two commands, in two terminals:
+One command, from the repo root, after Setup:
+
+    npm start
+
+It starts the backend (uvicorn on port 8000, reloading on code changes) and the frontend (Vite on port
+5173), with each line of output marked `[backend]` or `[frontend]`. If either stops, the other is stopped
+too, and Ctrl+C stops both. `npm run dev` does the same. The root `package.json` has no dependencies, so
+there is nothing to install at the root. Stop any backend or Vite you started by hand first: Vite refuses
+to start twice, and on Windows a second uvicorn can bind port 8000 alongside the first.
+
+Or run them yourself, in two terminals:
 
     cd backend  && .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
     cd frontend && npm run dev
@@ -63,6 +75,29 @@ accepts that rewrite only when `X-Forwarded-Host` is the `APP_BASE_URL` host.
 
 **Pilot:** run `npm run build` in `frontend/`; FastAPI then serves `frontend/dist` itself, so only
 uvicorn needs to run. Set `APP_BASE_URL` to the public HTTPS address.
+
+## Docker
+One container serves the API and the built React app on port 8000, the same as the pilot setup above.
+
+    docker compose up --build
+
+Open http://localhost:8000. Settings come from `.env` if it exists (Entra, `ADMIN_EMAILS`,
+`GUEST_SIGN_IN`, ...); `.env` is read when the container starts and is never copied into the image.
+
+- `APP_BASE_URL` must be the exact address people open, because QR links and the cross-site request check
+  use it. Compose defaults it to `http://localhost:8000`. A value in `.env` wins, so if `.env` points at a
+  tunnel for `npm start` (port 5173), forward the tunnel to port 8000 instead, or override it for one run:
+  `APP_BASE_URL=http://localhost:8000 docker compose up --build`
+- `HOST_PORT` changes the port on this machine, for example `HOST_PORT=9000 APP_BASE_URL=http://localhost:9000`.
+- The database is kept in the `attendance-data` volume, so it survives restarts and rebuilds.
+  `docker compose down -v` deletes it.
+- The image holds only `backend/app` and the built frontend: no tests, no test server and no `.env`. It
+  runs as a non-root user, has a health check, and turns off uvicorn's access log, whose request lines
+  would carry QR tokens and sign-in codes (spec 3.10).
+- For a real deployment, put HTTPS in front of the container and set `APP_BASE_URL` to that address.
+
+Without compose: `docker build -t qr-attendance .` then
+`docker run -p 8000:8000 --env-file .env -e APP_BASE_URL=http://localhost:8000 -v attendance-data:/app/data qr-attendance`.
 
 ## Tests
 One command runs everything and fails if anything fails:

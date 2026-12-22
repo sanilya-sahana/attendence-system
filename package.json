@@ -1,0 +1,10 @@
+{
+  "name": "qr-attendance",
+  "private": true,
+  "description": "Starts the FastAPI backend and the Vite frontend together. The apps keep their own dependencies in backend/ and frontend/.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "dev": "node scripts/dev.mjs"
+  }
+}

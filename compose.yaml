@@ -1,0 +1,20 @@
+# docker compose up --build    then open APP_BASE_URL (default http://localhost:8000)
+# HOST_PORT changes the port on this machine; APP_BASE_URL must then match it.
+services:
+  app:
+    build: .
+    image: qr-attendance
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    env_file:
+      - path: .env          # ENTRA_*, ADMIN_EMAILS, GUEST_SIGN_IN, ...; optional
+        required: false
+    environment:
+      # The address people open. It must match exactly: QR links and the Origin check use it.
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+    volumes:
+      - attendance-data:/app/data   # the SQLite database
+    restart: unless-stopped
+
+volumes:
+  attendance-data:

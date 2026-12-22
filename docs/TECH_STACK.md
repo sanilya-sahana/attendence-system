@@ -23,6 +23,12 @@ Approved by the owner on 21 December 2026 (spec section 3.12, plus Playwright fr
 - Not used: a CSS framework, a date library (the browser's `Intl` API), a QR library in the browser, an icon library (inline SVGs).
 - Fonts (Instrument Sans, Instrument Serif, JetBrains Mono) are served from `frontend/public/fonts`, under the SIL Open Font Licence.
 
+## Container
+- `Dockerfile`: builds the frontend on `node:24-alpine`, then runs uvicorn on `python:3.13-slim` as a non-root
+  user, serving the API and `frontend/dist` on port 8000. The SQLite database is on a volume at `/app/data`.
+- `compose.yaml` runs it with settings from `.env`. `.dockerignore` keeps `.env`, tests, `node_modules` and
+  local data out of the build.
+
 ## Conventions
 - Times are stored in UTC as ISO 8601 text and always shown with a time zone.
 - The server enforces every rule. The browser only displays results.
